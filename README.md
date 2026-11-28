@@ -51,3 +51,9 @@ Se documentarán aquí los requisitos exactos, comandos de instalación, configu
 3. Implementar preferencias de alertas.
 4. Configurar FCM y el backend de notificaciones.
 5. Probar en un dispositivo Android real y generar APK de prueba.
+
+
+## Infraestructura AWS de referencia
+
+La configuración recuperada del proyecto Pluvix original está documentada en [docs/AWS_EXISTING_SETUP.md](docs/AWS_EXISTING_SETUP.md). Incluye Lambda, API Gateway HTTP API, DynamoDB, S3, EventBridge Scheduler, variables de entorno y permisos IAM identificados en el código. No contiene credenciales ni confirma los IDs reales de recursos desplegados.
+
