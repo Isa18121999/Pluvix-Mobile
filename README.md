@@ -1,59 +1,52 @@
 # Pluvix Mobile
 
-Aplicación móvil Android para consultar información de lluvias y recibir alertas tempranas en el Perú.
+Aplicación Android de Pluvix para consultar riesgo por lluvias y recibir avisos emergentes.
 
-## Objetivo
+## Estado de esta iteración
 
-Llevar las funciones de la plataforma web Pluvix a una experiencia móvil, priorizando las notificaciones push y el acceso rápido a información de riesgo por departamento.
+- Interfaz móvil con centro de notificaciones e historial local.
+- Pop-up accesible para avisos entrantes.
+- Botones de prueba para validar visualmente Precaución y Peligro (son datos ficticios y se identifican como pruebas).
+- Integración inicial del plugin Capacitor Push Notifications: permisos Android, registro FCM, recepción y acción al tocar una notificación.
+- El registro remoto del token queda condicionado a un endpoint autorizado configurado en `VITE_API_URL`.
 
-## Estado del proyecto
+## Ejecutar en web
 
-**Fase inicial — estructura y arquitectura.** Este repositorio todavía no contiene una APK ni una aplicación compilada.
+```bash
+npm install
+npm run dev
+```
 
-## Funcionalidades previstas
+La vista web solo permite probar permisos/notificación del navegador cuando el navegador los admite. No equivale a push Android con la app cerrada.
 
-- Panel móvil con estado de lluvia y nivel de riesgo.
-- Consulta de datos meteorológicos y estaciones disponibles en la plataforma.
-- Mapa y selección de departamentos.
-- Centro de alertas e historial de notificaciones.
-- Notificaciones push Android mediante Firebase Cloud Messaging (FCM), incluso cuando la aplicación esté en segundo plano o cerrada, sujeto a permisos, conexión y configuración del servicio.
-- Preferencias para recibir alertas por departamento o para todo el Perú.
-- Recomendaciones de seguridad asociadas al nivel de riesgo.
+## Android y Firebase
 
-## Arquitectura propuesta
+1. Crear un proyecto Firebase y registrar la app Android con el applicationId `pe.pluvix.mobile`.
+2. Descargar `google-services.json` y colocarlo en `android/app/` (no publicarlo en repositorios públicos).
+3. Habilitar Firebase Cloud Messaging.
+4. Instalar dependencias y sincronizar Capacitor:
 
-- **Aplicación:** React + TypeScript + Vite, empaquetada para Android con Capacitor.
-- **Datos meteorológicos:** integración con los servicios utilizados por la plataforma Pluvix original, previa validación de sus endpoints y condiciones de uso.
-- **Notificaciones:** Firebase Cloud Messaging y un backend autorizado para enviar mensajes push.
-- **Backend existente:** evaluar la reutilización de AWS Lambda, EventBridge, API Gateway y DynamoDB del proyecto original, sin almacenar secretos en el cliente móvil.
+```bash
+npm install
+npm run android:add # solo si todavía no existe android/
+npm run android:sync
+npm run android:open
+```
 
-## Repositorio de referencia
+5. Compilar y probar en un dispositivo Android real. Android 13+ requiere permiso de notificaciones en tiempo de ejecución.
 
-La plataforma web de referencia es [Alex-Perales/pluvix](https://github.com/Alex-Perales/pluvix). Se revisó su estructura y documentación para planificar la adaptación móvil.
+## Contrato pendiente del backend
 
-**Importante sobre licencias:** el repositorio de referencia no muestra una licencia de código abierta. Por ello, este proyecto no copia ni redistribuye su código fuente, recursos gráficos o contenido. Antes de portar componentes existentes se debe obtener autorización del titular o confirmar la licencia aplicable. La integración con sus servicios también requiere autorización y credenciales propias.
+La app intenta registrar el token en `POST {VITE_API_URL}/dispositivos/registrar` con JSON:
 
-## Desarrollo local (cuando se incorpore el código)
+```json
+{ "token": "<FCM registration token>", "platform": "android", "department": "Piura" }
+```
 
-Se documentarán aquí los requisitos exactos, comandos de instalación, configuración de Firebase y generación de APK cuando la primera versión ejecutable esté implementada.
+Este endpoint aún debe implementarse en API Gateway/Lambda con autenticación, validación del token y persistencia segura. El endpoint y su contrato deben confirmarse antes de producción. No se envían tokens si `VITE_API_URL` no está configurada.
 
-## Seguridad
+## Límites de esta iteración
 
-- No subir claves privadas, contraseñas SMTP, tokens de AWS ni archivos `.env`.
-- Usar variables de entorno y secretos del entorno de despliegue.
-- Solicitar permisos de notificaciones y ubicación de forma explícita.
-- Mostrar la fecha y hora de actualización de los datos meteorológicos.
+La Lambda existente de Pluvix envía correo electrónico; todavía no envía FCM. Para push real cuando la app está en segundo plano/cerrada se necesita configurar Firebase, almacenar tokens y añadir un emisor backend con Firebase Admin SDK / FCM HTTP v1. La credencial de servicio permanece exclusivamente en AWS Secrets Manager o un entorno seguro del backend, nunca en la APK.
 
-## Hoja de ruta
-
-1. Crear la base móvil y navegación adaptable.
-2. Integrar datos meteorológicos y mapa.
-3. Implementar preferencias de alertas.
-4. Configurar FCM y el backend de notificaciones.
-5. Probar en un dispositivo Android real y generar APK de prueba.
-
-
-## Infraestructura AWS de referencia
-
-La configuración recuperada del proyecto Pluvix original está documentada en [docs/AWS_EXISTING_SETUP.md](docs/AWS_EXISTING_SETUP.md). Incluye Lambda, API Gateway HTTP API, DynamoDB, S3, EventBridge Scheduler, variables de entorno y permisos IAM identificados en el código. No contiene credenciales ni confirma los IDs reales de recursos desplegados.
-
+Los avisos de prueba no representan lecturas meteorológicas reales ni avisos oficiales. Las alertas operativas deben usar fuentes validadas y los umbrales aprobados por el equipo técnico.
